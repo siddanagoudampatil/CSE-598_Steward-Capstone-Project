@@ -270,6 +270,30 @@ About 1,400 case runs, 5 to 6 hours with 10 workers on the shared endpoint. Outp
 in `runs/scored/`, judge labels in `runs/judged/`, summary in `runs/summary.md`. Results vary by a
 few points between repeats because the endpoint samples with its default temperature.
 
+### Estimated LLM cost and latency
+
+`scripts/llm_cost_latency.py` (standard library only) reads the per-call token counts and
+latencies recorded in the committed traces and prices them:
+
+```bash
+python3 scripts/llm_cost_latency.py \
+  --model aws-bedrock-sydney:qwen3-235b-a22b-instruct-2507 \
+  --price aws-bedrock-sydney:qwen3-235b-a22b-instruct-2507:input=0.0000002266 \
+  --price aws-bedrock-sydney:qwen3-235b-a22b-instruct-2507:output=0.0000009064 \
+  --steward 'runs/traces/*/*.jsonl' \
+  --bfcl-stock baseline/cached/multi_turn_base_result.json.gz \
+  --per-case
+```
+
+Prices: AWS Bedrock pricing page, Sydney region (the only region AWS lists for this model),
+standard on-demand, checked December 2026. The calls actually ran on ASU's free Voyager endpoint,
+so these dollar figures are estimates of what the same tokens would cost on Bedrock, not money
+spent. The per-case summary covers 65 Steward runs of 16 tasks (`runs/traces/`) and includes
+planner and review tokens; judge calls are excluded because no token counts are recorded for them.
+Latency is end to end per model call on a shared university endpoint, including queueing. The
+baseline file covers different tasks and measures latency over a different interval, so it is
+reported separately and not compared.
+
 ---
 
 ## External code, models and services
